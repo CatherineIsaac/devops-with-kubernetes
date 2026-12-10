@@ -8,3 +8,4 @@
 - [1.4 The project, step 2](https://github.com/CatherineIsaac/devops-with-kubernetes/tree/1.4/todo_app) (Todo app manifest)
 - [1.5 The project, step 3](https://github.com/CatherineIsaac/devops-with-kubernetes/tree/1.5/todo_app) (Todo app serves HTML)
 - [1.6 The project, step 4](https://github.com/CatherineIsaac/devops-with-kubernetes/tree/1.6/todo_app) (Todo app NodePort Service)
+- [1.7 External access with Ingress](https://github.com/CatherineIsaac/devops-with-kubernetes/tree/1.7/log_output) (Log output endpoint + Ingress)
