@@ -10,3 +10,4 @@
 - [1.6 The project, step 4](https://github.com/CatherineIsaac/devops-with-kubernetes/tree/1.6/todo_app) (Todo app NodePort Service)
 - [1.7 External access with Ingress](https://github.com/CatherineIsaac/devops-with-kubernetes/tree/1.7/log_output) (Log output endpoint + Ingress)
 - [1.8 The project, step 5](https://github.com/CatherineIsaac/devops-with-kubernetes/tree/1.8/todo_app) (Todo app via Ingress)
+- [1.9 More services](https://github.com/CatherineIsaac/devops-with-kubernetes/tree/1.9/ping_pong) (Ping-pong app + shared Ingress)
