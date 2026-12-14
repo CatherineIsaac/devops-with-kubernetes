@@ -12,6 +12,17 @@ spec:
       labels:
         app: log-output
     spec:
+      volumes:
+        - name: shared-logs
+          emptyDir: {}
       containers:
-        - name: log-output
-          image: catherineisaac/log-output:1.7
+        - name: log-writer
+          image: catherineisaac/log-output-writer:1.10
+          volumeMounts:
+            - name: shared-logs
+              mountPath: /usr/src/app/files
+        - name: log-reader
+          image: catherineisaac/log-output-reader:1.10
+          volumeMounts:
+            - name: shared-logs
+              mountPath: /usr/src/app/files
