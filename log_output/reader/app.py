@@ -1,9 +1,10 @@
 import os
+import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 PORT = int(os.environ.get("PORT", "3000"))
 LOG_PATH = os.environ.get("LOG_PATH", "/usr/src/app/files/log.txt")
-PINGPONG_PATH = os.environ.get("PINGPONG_PATH", "/usr/src/app/files/pingpong.txt")
+PINGS_URL = os.environ.get("PINGS_URL", "http://ping-pong-svc:2345/pings")
 
 
 def latest_log_line():
@@ -17,10 +18,11 @@ def latest_log_line():
 
 def pingpong_count():
     try:
-        with open(PINGPONG_PATH) as f:
-            return int(f.read().strip() or 0)
-    except FileNotFoundError:
-        return 0
+        with urllib.request.urlopen(PINGS_URL, timeout=3) as response:
+            return int(response.read().decode().strip())
+    except Exception as error:
+        print(f"Could not reach ping-pong: {error}", flush=True)
+        return "unavailable"
 
 
 class Handler(BaseHTTPRequestHandler):
