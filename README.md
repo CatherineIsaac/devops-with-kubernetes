@@ -14,3 +14,4 @@
 - [1.10 Even more services](https://github.com/CatherineIsaac/devops-with-kubernetes/tree/1.10/log_output) (Log output split into writer + reader sharing an emptyDir volume)
 - [1.11 Persisting data](https://github.com/CatherineIsaac/devops-with-kubernetes/tree/1.11) (Ping-pong and Log output share a PersistentVolume; PV/PVC in volumes/)
 - [1.12 The project, step 6](https://github.com/CatherineIsaac/devops-with-kubernetes/tree/1.12/todo_app) (Todo app shows an hourly image cached on a PersistentVolume)
+- [1.13 The project, step 7](https://github.com/CatherineIsaac/devops-with-kubernetes/tree/1.13/todo_app) (Todo input with 140-char limit, Send button, hardcoded todo list)

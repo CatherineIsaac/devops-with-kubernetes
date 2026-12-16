@@ -22,12 +22,29 @@ PAGE = """<!DOCTYPE html>
     body { font-family: Arial, sans-serif; text-align: center; margin: 40px; }
     img { width: 100%; max-width: 400px; border-radius: 8px; }
     footer { color: #666; margin-top: 16px; }
+    .new-todo { margin: 24px 0; }
+    .new-todo input { width: 320px; padding: 8px; border: 2px solid #5cb85c; border-radius: 4px; }
+    .new-todo button { padding: 9px 16px; background: #5cb85c; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    ul { list-style: none; padding: 0; max-width: 480px; margin: 0 auto; text-align: left; }
+    li { background: #f7f7f7; border-left: 4px solid #5cb85c; padding: 10px 14px; margin: 8px 0; }
   </style>
 </head>
 <body>
   <h1>Todo App</h1>
   <img src="/image" alt="Random image">
   <footer>DevOps with Kubernetes 2026</footer>
+
+  <div class="new-todo">
+    <input type="text" maxlength="140" placeholder="Enter a new todo (max 140 characters)">
+    <button type="button">Send</button>
+  </div>
+
+  <h2>Todos</h2>
+  <ul>
+    <li>Learn Kubernetes basics</li>
+    <li>Deploy application to cluster</li>
+    <li>Configure persistent volumes</li>
+  </ul>
 </body>
 </html>
 """
