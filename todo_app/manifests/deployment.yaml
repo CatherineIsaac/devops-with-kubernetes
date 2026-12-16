@@ -12,9 +12,16 @@ spec:
       labels:
         app: todo-app
     spec:
+      volumes:
+        - name: shared-data
+          persistentVolumeClaim:
+            claimName: shared-claim
       containers:
         - name: todo-app
-          image: catherineisaac/todo-app:1.5
+          image: catherineisaac/todo-app:1.12
           env:
             - name: PORT
               value: "8080"
+          volumeMounts:
+            - name: shared-data
+              mountPath: /usr/src/app/files

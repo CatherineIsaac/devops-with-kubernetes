@@ -1,27 +1,93 @@
 import os
-from http.server import HTTPServer, BaseHTTPRequestHandler
+import threading
+import time
+import urllib.request
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
-PORT = int(os.environ.get("PORT", "3000"))
+PORT = int(os.environ.get("PORT", "8080"))
+IMAGE_DIR = os.environ.get("IMAGE_DIR", "/usr/src/app/files")
+IMAGE_PATH = os.path.join(IMAGE_DIR, "image.jpg")
+IMAGE_URL = os.environ.get("IMAGE_URL", "https://picsum.photos/1200")
+MAX_AGE = int(os.environ.get("IMAGE_MAX_AGE_SECONDS", "600"))
 
-PAGE = b"""<!doctype html>
+lock = threading.Lock()
+refreshing = False
+
+PAGE = """<!DOCTYPE html>
 <html>
-  <head><title>Todo app</title></head>
-  <body>
-    <h1>Todo app</h1>
-    <p>Hello from Kubernetes! The todo list is coming soon.</p>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <title>Todo App</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin: 40px; }
+    img { width: 100%; max-width: 400px; border-radius: 8px; }
+    footer { color: #666; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <h1>Todo App</h1>
+  <img src="/image" alt="Random image">
+  <footer>DevOps with Kubernetes 2026</footer>
+</body>
 </html>
 """
 
 
+def download_image():
+    os.makedirs(IMAGE_DIR, exist_ok=True)
+    tmp_path = IMAGE_PATH + ".tmp"
+    request = urllib.request.Request(IMAGE_URL, headers={"User-Agent": "todo-app"})
+    with urllib.request.urlopen(request, timeout=30) as response, open(tmp_path, "wb") as f:
+        f.write(response.read())
+    os.replace(tmp_path, IMAGE_PATH)
+    print("Downloaded a new image", flush=True)
+
+
+def refresh_in_background():
+    global refreshing
+    try:
+        download_image()
+    except Exception as error:
+        print(f"Image download failed: {error}", flush=True)
+    finally:
+        with lock:
+            refreshing = False
+
+
+def get_image():
+    global refreshing
+    if not os.path.exists(IMAGE_PATH):
+        download_image()
+    age = time.time() - os.path.getmtime(IMAGE_PATH)
+    if age > MAX_AGE:
+        with lock:
+            if not refreshing:
+                refreshing = True
+                threading.Thread(target=refresh_in_background, daemon=True).start()
+    with open(IMAGE_PATH, "rb") as f:
+        return f.read()
+
+
 class Handler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.send_header("Content-Type", "text/html")
+    def send_body(self, status, content_type, body):
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(PAGE)
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path == "/":
+            self.send_body(200, "text/html; charset=utf-8", PAGE.encode())
+        elif self.path == "/image":
+            self.send_body(200, "image/jpeg", get_image())
+        elif self.path == "/shutdown":
+            self.send_body(200, "text/plain; charset=utf-8", b"Shutting down\n")
+            threading.Timer(0.5, lambda: os._exit(1)).start()
+        else:
+            self.send_body(404, "text/plain; charset=utf-8", b"Not found\n")
 
 
-server = HTTPServer(("0.0.0.0", PORT), Handler)
 print(f"Server started in port {PORT}", flush=True)
-server.serve_forever()
+HTTPServer(("", PORT), Handler).serve_forever()
