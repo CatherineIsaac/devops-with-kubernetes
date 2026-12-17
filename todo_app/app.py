@@ -1,3 +1,5 @@
+import html
+import json
 import os
 import threading
 import time
@@ -9,6 +11,7 @@ IMAGE_DIR = os.environ.get("IMAGE_DIR", "/usr/src/app/files")
 IMAGE_PATH = os.path.join(IMAGE_DIR, "image.jpg")
 IMAGE_URL = os.environ.get("IMAGE_URL", "https://picsum.photos/1200")
 MAX_AGE = int(os.environ.get("IMAGE_MAX_AGE_SECONDS", "600"))
+TODO_BACKEND_URL = os.environ.get("TODO_BACKEND_URL", "http://todo-backend-svc:2345/todos")
 
 lock = threading.Lock()
 refreshing = False
@@ -21,7 +24,6 @@ PAGE = """<!DOCTYPE html>
   <style>
     body { font-family: Arial, sans-serif; text-align: center; margin: 40px; }
     img { width: 100%; max-width: 400px; border-radius: 8px; }
-    footer { color: #666; margin-top: 16px; }
     .new-todo { margin: 24px 0; }
     .new-todo input { width: 320px; padding: 8px; border: 2px solid #5cb85c; border-radius: 4px; }
     .new-todo button { padding: 9px 16px; background: #5cb85c; color: white; border: none; border-radius: 4px; cursor: pointer; }
@@ -32,22 +34,39 @@ PAGE = """<!DOCTYPE html>
 <body>
   <h1>Todo App</h1>
   <img src="/image" alt="Random image">
-  <footer>DevOps with Kubernetes 2026</footer>
 
-  <div class="new-todo">
-    <input type="text" maxlength="140" placeholder="Enter a new todo (max 140 characters)">
-    <button type="button">Send</button>
-  </div>
+  <form class="new-todo" action="/todos" method="post">
+    <input type="text" name="content" maxlength="140" required placeholder="Enter a new todo (max 140 characters)">
+    <button type="submit">Send</button>
+  </form>
 
   <h2>Todos</h2>
   <ul>
-    <li>Learn Kubernetes basics</li>
-    <li>Deploy application to cluster</li>
-    <li>Configure persistent volumes</li>
+__TODOS__
   </ul>
 </body>
 </html>
 """
+
+
+def fetch_todos():
+    try:
+        with urllib.request.urlopen(TODO_BACKEND_URL, timeout=3) as response:
+            return json.loads(response.read().decode())
+    except Exception as error:
+        print(f"Could not reach todo-backend: {error}", flush=True)
+        return None
+
+
+def render_page():
+    todos = fetch_todos()
+    if todos is None:
+        items = "    <li>Todo list is unavailable right now</li>"
+    elif not todos:
+        items = "    <li>No todos yet</li>"
+    else:
+        items = "\n".join(f"    <li>{html.escape(todo)}</li>" for todo in todos)
+    return PAGE.replace("__TODOS__", items)
 
 
 def download_image():
@@ -96,7 +115,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/":
-            self.send_body(200, "text/html; charset=utf-8", PAGE.encode())
+            self.send_body(200, "text/html; charset=utf-8", render_page().encode())
         elif self.path == "/image":
             self.send_body(200, "image/jpeg", get_image())
         elif self.path == "/shutdown":

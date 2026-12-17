@@ -16,3 +16,4 @@
 - [1.12 The project, step 6](https://github.com/CatherineIsaac/devops-with-kubernetes/tree/1.12/todo_app) (Todo app shows an hourly image cached on a PersistentVolume)
 - [1.13 The project, step 7](https://github.com/CatherineIsaac/devops-with-kubernetes/tree/1.13/todo_app) (Todo input with 140-char limit, Send button, hardcoded todo list)
 - [2.1 Connecting pods](https://github.com/CatherineIsaac/devops-with-kubernetes/tree/2.1) (Log output gets the pong count from Ping-pong over HTTP via ping-pong-svc; shared volume removed)
+- [2.2 The project, step 8](https://github.com/CatherineIsaac/devops-with-kubernetes/tree/2.2) (New todo-backend with GET/POST /todos; todo-app renders todos from it; Ingress routes /todos to the backend)
