@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 PORT = int(os.environ.get("PORT", "3000"))
 LOG_PATH = os.environ.get("LOG_PATH", "/usr/src/app/files/log.txt")
 PINGS_URL = os.environ.get("PINGS_URL", "http://ping-pong-svc:2345/pings")
+INFO_PATH = os.environ.get("INFO_PATH", "/usr/src/app/config/information.txt")
 
 
 def latest_log_line():
@@ -25,9 +26,23 @@ def pingpong_count():
         return "unavailable"
 
 
+def file_content():
+    try:
+        with open(INFO_PATH) as f:
+            return f.read().strip()
+    except FileNotFoundError:
+        return "file not found"
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        content = f"{latest_log_line()}.\nPing / Pongs: {pingpong_count()}\n"
+        message = os.environ.get("MESSAGE", "")
+        content = (
+            f"file content: {file_content()}\n"
+            f"env variable: MESSAGE={message}\n"
+            f"{latest_log_line()}.\n"
+            f"Ping / Pongs: {pingpong_count()}\n"
+        )
         body = content.encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
