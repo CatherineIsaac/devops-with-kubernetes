@@ -6,12 +6,13 @@ import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-PORT = int(os.environ.get("PORT", "8080"))
-IMAGE_DIR = os.environ.get("IMAGE_DIR", "/usr/src/app/files")
-IMAGE_PATH = os.path.join(IMAGE_DIR, "image.jpg")
-IMAGE_URL = os.environ.get("IMAGE_URL", "https://picsum.photos/1200")
-MAX_AGE = int(os.environ.get("IMAGE_MAX_AGE_SECONDS", "600"))
-TODO_BACKEND_URL = os.environ.get("TODO_BACKEND_URL", "http://todo-backend-svc:2345/todos")
+PORT = int(os.environ["PORT"])
+IMAGE_PATH = os.environ["IMAGE_PATH"]
+IMAGE_DIR = os.path.dirname(IMAGE_PATH)
+IMAGE_URL = os.environ["IMAGE_URL"]
+MAX_AGE = int(os.environ["IMAGE_MAX_AGE_SECONDS"])
+TODO_BACKEND_URL = os.environ["TODO_BACKEND_URL"]
+MAX_LENGTH = os.environ["TODO_MAX_LENGTH"]
 
 lock = threading.Lock()
 refreshing = False
@@ -36,7 +37,7 @@ PAGE = """<!DOCTYPE html>
   <img src="/image" alt="Random image">
 
   <form class="new-todo" action="/todos" method="post">
-    <input type="text" name="content" maxlength="140" required placeholder="Enter a new todo (max 140 characters)">
+    <input type="text" name="content" maxlength="__MAX__" required placeholder="Enter a new todo (max __MAX__ characters)">
     <button type="submit">Send</button>
   </form>
 
@@ -66,7 +67,7 @@ def render_page():
         items = "    <li>No todos yet</li>"
     else:
         items = "\n".join(f"    <li>{html.escape(todo)}</li>" for todo in todos)
-    return PAGE.replace("__TODOS__", items)
+    return PAGE.replace("__TODOS__", items).replace("__MAX__", MAX_LENGTH)
 
 
 def download_image():

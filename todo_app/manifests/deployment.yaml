@@ -19,12 +19,13 @@ spec:
             claimName: shared-claim
       containers:
         - name: todo-app
-          image: catherineisaac/todo-app:2.2
+          image: catherineisaac/todo-app:2.6
           env:
             - name: PORT
               value: "8080"
-            - name: TODO_BACKEND_URL
-              value: "http://todo-backend-svc:2345/todos"
+          envFrom:
+            - configMapRef:
+                name: todo-config
           volumeMounts:
             - name: shared-data
               mountPath: /usr/src/app/files
