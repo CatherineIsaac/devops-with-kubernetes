@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: todo-backend
-          image: catherineisaac/todo-backend:2.6
+          image: catherineisaac/todo-backend:2.8
           env:
             - name: PORT
               value: "3000"
@@ -24,3 +24,10 @@ spec:
                 configMapKeyRef:
                   name: todo-config
                   key: TODO_MAX_LENGTH
+            - name: POSTGRES_HOST
+              value: "todo-db-svc"
+            - name: POSTGRES_PORT
+              value: "5432"
+          envFrom:
+            - secretRef:
+                name: todo-db-secret
