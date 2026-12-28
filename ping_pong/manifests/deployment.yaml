@@ -15,4 +15,14 @@ spec:
     spec:
       containers:
         - name: ping-pong
-          image: catherineisaac/ping-pong:2.1
+          image: catherineisaac/ping-pong:2.7
+          env:
+            - name: PORT
+              value: "3000"
+            - name: POSTGRES_HOST
+              value: "postgres-svc"
+            - name: POSTGRES_PORT
+              value: "5432"
+          envFrom:
+            - secretRef:
+                name: postgres-secret
